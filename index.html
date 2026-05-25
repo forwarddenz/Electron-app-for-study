@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учёт успеваемости студентов</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .lists-container {
+            display: flex;
+            gap: 20px;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .list-box {
+            flex: 1;
+            min-width: 250px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .list-box h3 {
+            text-align: center;
+            color: #495057;
+            margin-top: 0;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .list-box h3.list1 { border-bottom-color: #007bff; color: #007bff; }
+        .list-box h3.list2 { border-bottom-color: #28a745; color: #28a745; }
+        .list-box h3.list3 { border-bottom-color: #dc3545; color: #dc3545; }
+
+        .student-list {
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .student-item {
+            padding: 10px;
+            margin: 5px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .student-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .student-item.selected {
+            background: #007bff;
+            color: white;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .input-area input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .info-text {
+            text-align: center;
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #007bff;
+            color: white;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Учёт успеваемости студентов</h1>
+        
+        <div class="lists-container">
+            <div class="list-box">
+                <h3 class="list1">📚 Общий список <span class="badge" id="count1">0</span></h3>
+                <div id="list1" class="student-list"></div>
+                <div class="info-text">⬅️ Двойной клик → на зачёт</div>
+            </div>
+
+            <div class="list-box">
+                <h3 class="list2">✅ Сдали зачёт <span class="badge" id="count2">0</span></h3>
+                <div id="list2" class="student-list"></div>
+                <div class="info-text">➡️ Двойной клик → в общий</div>
+            </div>
+
+            <div class="list-box">
+                <h3 class="list3">❌ Не аттестованы <span class="badge" id="count3">0</span></h3>
+                <div id="list3" class="student-list"></div>
+                <div class="info-text">⬅️ Двойной клик → в общий</div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="studentName" placeholder="Введите фамилию студента" autocomplete="off">
+            <button id="addBtn">➕ Добавить студента</button>
+        </div>
+
+        <div class="button-group">
+            <button id="toFailedBtn" class="btn-danger">📉 Отправить в н/а</button>
+            <button id="exitBtn">🚪 Выход</button>
+        </div>
+    </div>
+
+    <script>
+        let students = {
+            list1: ["Соколов", "Лебедев", "Гусев", "Кузнецов", "Орлов", "Поляков", "Мельников", "Соловьёв", "Ефимов", "Фролов"],
+            list2: [],
+            list3: []
+        };
+
+        let selectedStudent = {
+            list1: null,
+            list2: null,
+            list3: null
+        };
+
+        function validateSurname(surname) {
+            if (!surname || surname.trim() === "") {
+                return { valid: false, message: "Введите фамилию студента!" };
+            }
+
+            const trimmed = surname.trim();
+            
+            const isValidChars = /^[a-zA-Zа-яА-ЯёЁ\s-]+$/.test(trimmed);
+            if (!isValidChars) {
+                return { valid: false, message: "Фамилия должна содержать только буквы!\nЦифры и специальные символы (кроме дефиса) не допускаются." };
+            }
+
+            const firstChar = trimmed[0];
+            const isLetter = /[a-zA-Zа-яА-ЯёЁ]/.test(firstChar);
+            if (!isLetter) {
+                return { valid: false, message: "Фамилия должна начинаться с буквы!" };
+            }
+
+            return { valid: true, message: "" };
+        }
+
+        function renderLists() {
+            const container1 = document.getElementById('list1');
+            const container2 = document.getElementById('list2');
+            const container3 = document.getElementById('list3');
+            
+            container1.innerHTML = '';
+            container2.innerHTML = '';
+            container3.innerHTML = '';
+
+            students.list1.forEach((student, index) => {
+                const div = createStudentElement(student, 'list1', index);
+                container1.appendChild(div);
+            });
+
+            students.list2.forEach((student, index) => {
+                const div = createStudentElement(student, 'list2', index);
+                container2.appendChild(div);
+            });
+
+            students.list3.forEach((student, index) => {
+                const div = createStudentElement(student, 'list3', index);
+                container3.appendChild(div);
+            });
+
+            document.getElementById('count1').textContent = students.list1.length;
+            document.getElementById('count2').textContent = students.list2.length;
+            document.getElementById('count3').textContent = students.list3.length;
+        }
+
+        function createStudentElement(name, listType, index) {
+            const div = document.createElement('div');
+            div.className = 'student-item';
+            div.textContent = name;
+            
+            if (selectedStudent[listType] === index) {
+                div.classList.add('selected');
+            }
+            
+            div.addEventListener('click', (e) => {
+                e.stopPropagation();
+                clearSelection(listType);
+                selectedStudent[listType] = index;
+                renderLists();
+            });
+            
+            div.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                handleDoubleClick(listType, name);
+            });
+            
+            return div;
+        }
+
+        function clearSelection(listType) {
+            selectedStudent[listType] = null;
+        }
+
+        function handleDoubleClick(fromList, studentName) {
+            if (fromList === 'list1') {
+                const index = students.list1.indexOf(studentName);
+                if (index !== -1) {
+                    students.list1.splice(index, 1);
+                    students.list2.push(studentName);
+                    clearSelection('list1');
+                    renderLists();
+                }
+            } else if (fromList === 'list2') {
+                const index = students.list2.indexOf(studentName);
+                if (index !== -1) {
+                    students.list2.splice(index, 1);
+                    students.list1.push(studentName);
+                    clearSelection('list2');
+                    renderLists();
+                }
+            } else if (fromList === 'list3') {
+                const index = students.list3.indexOf(studentName);
+                if (index !== -1) {
+                    students.list3.splice(index, 1);
+                    students.list1.push(studentName);
+                    clearSelection('list3');
+                    renderLists();
+                }
+            }
+        }
+
+        function addStudent() {
+            const input = document.getElementById('studentName');
+            const name = input.value;
+            
+            const validation = validateSurname(name);
+            
+            if (!validation.valid) {
+                alert(validation.message);
+                input.value = '';
+                input.focus();
+                return;
+            }
+            
+            const trimmedName = name.trim();
+            
+            const allStudents = [...students.list1, ...students.list2, ...students.list3];
+            if (allStudents.includes(trimmedName)) {
+                alert("Такой студент уже существует в одном из списков!");
+                input.value = '';
+                input.focus();
+                return;
+            }
+            
+            students.list1.push(trimmedName);
+            input.value = '';
+            input.focus();
+            renderLists();
+        }
+
+        function moveToFailed() {
+            if (selectedStudent.list1 !== null) {
+                const studentName = students.list1[selectedStudent.list1];
+                if (studentName) {
+                    students.list1.splice(selectedStudent.list1, 1);
+                    students.list3.push(studentName);
+                    clearSelection('list1');
+                    renderLists();
+                } else {
+                    alert("Ошибка: студент не найден!");
+                }
+            } else {
+                alert("Выберите студента из общего списка!");
+            }
+        }
+
+        function exitApp() {
+            if (confirm("Вы уверены, что хотите выйти?")) {
+                alert("До свидания!");
+                window.close();
+            }
+        }
+
+        function init() {
+            renderLists();
+            
+            document.getElementById('addBtn').addEventListener('click', addStudent);
+            document.getElementById('toFailedBtn').addEventListener('click', moveToFailed);
+            document.getElementById('exitBtn').addEventListener('click', exitApp);
+            
+            document.getElementById('studentName').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addStudent();
+                }
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
